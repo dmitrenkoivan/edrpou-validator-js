@@ -1,0 +1,37 @@
+<!-- Copyright (c) 2026 Ivan Dmytrenko (https://github.com/dmitrenkoivan/edrpou-validator-js) | SPDX-License-Identifier: Apache-2.0 -->
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Ukrainian EDRPOU Validator</title>
+  <style>
+    body { font-family: system-ui, sans-serif; max-width: 520px; margin: 3rem auto; padding: 0 1rem; color: #0f172a; }
+    .row { display: flex; gap: .5rem; margin: 1rem 0; }
+    input { flex: 1; padding: .55rem .75rem; font-size: 1rem; border: 1px solid #cbd5e1; border-radius: 6px; }
+    button { padding: .55rem 1rem; background: #0f172a; color: #fff; border: 0; border-radius: 6px; cursor: pointer; }
+    .res { padding: .75rem 1rem; border-radius: 6px; font-weight: 600; display: none; }
+    .ok { background: #dcfce7; color: #166534; }
+    .bad { background: #fee2e2; color: #991b1b; }
+  </style>
+</head>
+<body>
+  <h1>Ukrainian EDRPOU Validator (ЄДРПОУ)</h1>
+  <div class="row">
+    <input id="i" maxlength="10" placeholder="8 digits (e.g. 14360570)" />
+    <button onclick="check()">Validate</button>
+  </div>
+  <div id="out" class="res"></div>
+  <script src="./edrpou.js"></script>
+  <script>
+    function check() {
+      const r = validateEdrpou(document.getElementById("i").value);
+      const out = document.getElementById("out");
+      out.style.display = "block";
+      out.className = "res " + (r.isValid ? "ok" : "bad");
+      out.textContent = r.isValid ? `${r.edrpou} — VALID` : `${r.edrpou || "(empty)"} — INVALID (${r.error})`;
+    }
+    document.getElementById("i").addEventListener("keydown", e => { if (e.key === "Enter") check(); });
+  </script>
+</body>
+</html>
