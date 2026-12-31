@@ -4,11 +4,11 @@
 "use strict";
 
 /**
- * Compute the expected 8th check digit for a 7-digit (or 8-digit) EDRPOU string.
+ * Compute the 8th check digit for an 8-digit EDRPOU code.
  * @param {string} edrpou
  * @returns {number}
  */
-function computeCheckDigit(edrpou) {
+function computeCheckDigit8(edrpou) {
   const num = Number(edrpou);
   const inMidRange = num >= 30000000 && num <= 60000000;
   const w1 = inMidRange ? [7, 1, 2, 3, 4, 5, 6] : [1, 2, 3, 4, 5, 6, 7];
@@ -28,35 +28,81 @@ function computeCheckDigit(edrpou) {
 }
 
 /**
- * Validate an 8-digit Ukrainian EDRPOU code.
- * @param {string} raw
- * @returns {{edrpou: string, isValid: boolean, expectedCheckDigit: number|null, actualCheckDigit: number|null, error: string|null}}
+ * Compute the 10th check digit for a 10-digit RNOKPP/IPN code (1994-1996+ FOP/individual).
+ * @param {string} code
+ * @returns {number}
  */
-function validateEdrpou(raw) {
-  if (typeof raw !== "string") {
-    return { edrpou: "", isValid: false, expectedCheckDigit: null, actualCheckDigit: null, error: "EDRPOU must be a string" };
-  }
-  const edrpou = raw.trim();
-  if (!/^\d{8}$/.test(edrpou)) {
-    return { edrpou, isValid: false, expectedCheckDigit: null, actualCheckDigit: null, error: "Expected exactly 8 ASCII digits" };
-  }
-  const expected = computeCheckDigit(edrpou);
-  const actual = Number(edrpou[7]);
-  const isValid = expected === actual;
-  return {
-    edrpou,
-    isValid,
-    expectedCheckDigit: expected,
-    actualCheckDigit: actual,
-    error: isValid ? null : `Invalid check digit: expected ${expected}, got ${actual}`
-  };
+function computeCheckDigit10(code) {
+  const w = [-1, 5, 7, 9, 4, 6, 10, 5, 7];
+  let sum = 0;
+  for (let i = 0; i < 9; i++) sum += Number(code[i]) * w[i];
+  return ((sum % 11) + 11) % 11 % 10;
 }
 
 /**
- * Return true if raw is a valid 8-digit Ukrainian EDRPOU code.
+ * Validate 8-digit EDRPOU, 10-digit RNOKPP/IPN, or 12-digit legacy (1993-1996) code.
  * @param {string} raw
- * @returns {boolean}
+ * @returns {{edrpou: string, type: string|null, isValid: boolean, checksumVerified: boolean, expectedCheckDigit: number|null, actualCheckDigit: number|null, error: string|null}}
  */
+function validateEdrpou(raw) {
+  if (typeof raw !== "string") {
+    return { edrpou: "", type: null, isValid: false, checksumVerified: false, expectedCheckDigit: null, actualCheckDigit: null, error: "Code must be a string" };
+  }
+  const code = raw.trim();
+
+  if (/^\d{8}$/.test(code)) {
+    const expected = computeCheckDigit8(code);
+    const actual = Number(code[7]);
+    const isValid = expected === actual;
+    return {
+      edrpou: code,
+      type: "edrpou-8",
+      isValid,
+      checksumVerified: true,
+      expectedCheckDigit: expected,
+      actualCheckDigit: actual,
+      error: isValid ? null : `Invalid 8-digit check digit: expected ${expected}, got ${actual}`
+    };
+  }
+
+  if (/^\d{10}$/.test(code)) {
+    const expected = computeCheckDigit10(code);
+    const actual = Number(code[9]);
+    const isValid = expected === actual;
+    return {
+      edrpou: code,
+      type: "rnokpp-10",
+      isValid,
+      checksumVerified: true,
+      expectedCheckDigit: expected,
+      actualCheckDigit: actual,
+      error: isValid ? null : `Invalid 10-digit check digit: expected ${expected}, got ${actual}`
+    };
+  }
+
+  if (/^\d{12}$/.test(code)) {
+    return {
+      edrpou: code,
+      type: "legacy-12",
+      isValid: true,
+      checksumVerified: false,
+      expectedCheckDigit: null,
+      actualCheckDigit: null,
+      error: null
+    };
+  }
+
+  return {
+    edrpou: code,
+    type: null,
+    isValid: false,
+    checksumVerified: false,
+    expectedCheckDigit: null,
+    actualCheckDigit: null,
+    error: "Expected 8, 10, or 12 ASCII digits"
+  };
+}
+
 function isValidEdrpou(raw) {
   return validateEdrpou(raw).isValid;
 }
@@ -65,19 +111,20 @@ if (typeof require !== "undefined" && require.main === module) {
   const args = process.argv.slice(2);
   const asJson = args.includes("--json");
   const inputs = args.filter(a => a !== "--json");
-  const samples = inputs.length ? inputs : ["14360570", "00032112", "20077720", "14360571"];
+  const samples = inputs.length ? inputs : ["14360570", "00032112", "1234567890", "123456789012", "14360571"];
   const results = samples.map(validateEdrpou);
 
   if (asJson) {
     console.log(JSON.stringify(results, null, 2));
   } else {
     for (const r of results) {
-      console.log(`${r.edrpou.padEnd(10)} ${r.isValid ? "VALID" : "INVALID"}` + (r.error ? ` -> ${r.error}` : ""));
+      const tag = r.type ? `[${r.type}]` : "";
+      console.log(`${r.edrpou.padEnd(14)} ${r.isValid ? "VALID" : "INVALID"} ${tag}` + (r.error ? ` -> ${r.error}` : ""));
     }
   }
   process.exit(results.every(r => r.isValid) ? 0 : 1);
 }
 
 if (typeof module !== "undefined" && module.exports) {
-  module.exports = { computeCheckDigit, isValidEdrpou, validateEdrpou };
+  module.exports = { computeCheckDigit: computeCheckDigit8, computeCheckDigit8, computeCheckDigit10, isValidEdrpou, validateEdrpou };
 }

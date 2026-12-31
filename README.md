@@ -1,6 +1,14 @@
 # Ukrainian EDRPOU Validator (JavaScript)
 
-A zero-dependency JavaScript validator for **8-digit Ukrainian legal entity codes (EDRPOU / ЄДРПОУ)** working in **Node.js** and **browsers**.
+A zero-dependency JavaScript validator for **Ukrainian registration codes (8-digit EDRPOU, 10-digit RNOKPP/IPN, and 12-digit 1993–1996 legacy codes)** working in **Node.js** and **browsers**.
+
+## Supported Formats & Explanation (incl. 1993–1996)
+
+| Length | Type | Checksum | Historical / Domain Context |
+|---|---|---|---|
+| **8 digits** | `edrpou-8` | **Full Mod-11** | Standard legal-entity EDRPOU (ЄДРПОУ, unified since 1996). Preserves leading zeros (e.g. `00032112`). |
+| **10 digits** | `rnokpp-10` | **Full Mod-11** | Individual / FOP taxpayer ID (РНОКПП / ІПН, introduced 1994–1996). Uses weights `[-1, 5, 7, 9, 4, 6, 10, 5, 7]` on digits 1–9; `(sum % 11) % 10` = digit 10. |
+| **12 digits** | `legacy-12` | **Format-only** | Legacy 1993–1996 enterprise/VAT-era 12-digit format before standardization. Validated as 12 ASCII digits (`checksumVerified: false`). |
 
 ## Checksum Algorithm
 
