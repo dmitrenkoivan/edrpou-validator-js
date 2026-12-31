@@ -44,6 +44,12 @@ console.log(validateEdrpou("1436057001"));
 
 A zero-dependency JavaScript validator for **Ukrainian EDRPOU (ЄДРПОУ)** codes—supporting **8-digit head-entity codes** as well as **10-digit and 12-digit branch (filial) codes (1993–1996)**—working in **Node.js** and **browsers**.
 
+### Automatic Input Normalization (Excel, OCR, Typos)
+Before computing the Mod-11 check digit, `normalizeEdrpou()` automatically cleans common input issues and records each step in `notes`:
+- **Missing leading zeros (2–7 digits):** e.g., Excel-stripped `32112` → `00032112` (also `9` → `10`, `11` → `12` digits).
+- **OCR / layout lookalikes:** Latin/Cyrillic `O`/`o`/`О`/`о` → `0`, `I`/`l`/`І` → `1` (e.g., `OOO32II2` → `00032112`).
+- **Extra labels, spaces, punctuation:** e.g., `ЄДРПОУ: 0003-2112` → `00032112`.
+
 ### Quickstart
 ```bash
 node edrpou.js 14360570 00032112 1436057001 143605700001 14360571
