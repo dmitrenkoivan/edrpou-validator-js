@@ -1,43 +1,51 @@
-# Ukrainian EDRPOU Validator (JavaScript)
+# Валідатор українського коду ЄДРПОУ (JavaScript)
 
-A zero-dependency JavaScript validator for **Ukrainian EDRPOU (ЄДРПОУ)** codes—supporting **8-digit head-entity codes** as well as **10-digit and 12-digit branch (filial) codes (1993–1996)**—working in **Node.js** and **browsers**.
+## Українською
 
-## Supported Formats & Explanation (incl. 1993–1996 Filial Codes)
+Валідатор без зовнішніх залежностей на JavaScript для **українських кодів ЄДРПОУ** — підтримує **8-значні коди головних юридичних осіб**, а також **10-значні та 12-значні коди філій (відокремлених підрозділів, 1993–1996)** — працює в **Node.js** і **браузерах**.
 
-| Length | Type | Structure | Checksum |
+### Підтримувані формати та пояснення
+
+| Довжина | Тип | Структура | Контрольний розряд |
 |---|---|---|---|
-| **8 digits** | `edrpou-8` | `XXXXXXXX` (head legal entity) | **Full Mod-11** on digits 1–8 (preserving leading zeros, e.g. `00032112`). |
-| **10 digits** | `edrpou-10` | `XXXXXXXX` + `FF` (head + 2-digit filial) | **Full Mod-11** on the first 8 digits (`headEdrpou`); last 2 digits are the filial number. |
-| **12 digits** | `edrpou-12` | `XXXXXXXX` + `FFFF` (head + 4-digit filial) | **Full Mod-11** on the first 8 digits (`headEdrpou`); last 4 digits are the filial number. |
+| **8 цифр** | `edrpou-8` | `XXXXXXXX` (головна юридична особа) | **Повний Mod-11** за цифрами 1–8 (з урахуванням початкових нулів, напр. `00032112`). |
+| **10 цифр** | `edrpou-10` | `XXXXXXXX` + `FF` (головний код + 2-значний номер філії) | **Повний Mod-11** за першими 8 цифрами (`headEdrpou`); останні 2 цифри — номер філії. |
+| **12 цифр** | `edrpou-12` | `XXXXXXXX` + `FFFF` (головний код + 4-значний номер філії) | **Повний Mod-11** за першими 8 цифрами (`headEdrpou`); останні 4 цифри — номер філії. |
 
-## Checksum Algorithm
-
-1. Verify the input is exactly **8 ASCII digits** (preserving leading zeros, e.g., `00032112`).
-2. Select weights based on numeric range:
-   - `< 30000000` or `> 60000000`: base weights `[1, 2, 3, 4, 5, 6, 7]`, shifted `[3, 4, 5, 6, 7, 8, 9]`.
-   - `30000000 .. 60000000`: base weights `[7, 1, 2, 3, 4, 5, 6]`, shifted `[9, 3, 4, 5, 6, 7, 8]`.
-3. Compute `sum(digit[i] * weight[i]) % 11`. If `10`, recalculate with shifted weights (if still `10`, check digit is `0`).
-
-## Quickstart
+### Швидкий старт
 
 ```bash
 # CLI
-node edrpou.js 14360570 00032112 14360571
+node edrpou.js 14360570 00032112 1436057001 143605700001 14360571
 node edrpou.js 14360570 --json
 
-# Run unit tests
+# Запуск модульних тестів
 node test_edrpou.js
 ```
 
-### Use as a JS library
+### Використання як JS-бібліотека
 ```js
 const { isValidEdrpou, validateEdrpou } = require("./edrpou.js");
 
 console.log(isValidEdrpou("14360570")); // true
-console.log(validateEdrpou("14360571"));
+console.log(validateEdrpou("1436057001"));
 ```
 
-## License & Attribution
+---
+
+## English
+
+A zero-dependency JavaScript validator for **Ukrainian EDRPOU (ЄДРПОУ)** codes—supporting **8-digit head-entity codes** as well as **10-digit and 12-digit branch (filial) codes (1993–1996)**—working in **Node.js** and **browsers**.
+
+### Quickstart
+```bash
+node edrpou.js 14360570 00032112 1436057001 143605700001 14360571
+node test_edrpou.js
+```
+
+---
+
+## License & Attribution / Ліцензія та авторство
 
 Released under the [Apache-2.0 License](./LICENSE) (see [NOTICE](./NOTICE) for required attribution to Ivan Dmytrenko and this repository).
 
