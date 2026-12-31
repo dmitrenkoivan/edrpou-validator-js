@@ -4,6 +4,51 @@
 "use strict";
 
 /**
+ * Normalize raw EDRPOU input:
+ * - Replaces common OCR/typo lookalikes: Latin/Cyrillic O/o -> 0, I/l/І -> 1
+ * - Strips spaces, dashes, and surrounding non-digit text
+ * - Pads missing leading zeros (2-7 digits -> 8; 9 -> 10; 11 -> 12)
+ * @param {string} raw
+ * @returns {{code: string, notes: string[]}}
+ */
+function normalizeEdrpou(raw) {
+  const notes = [];
+  let s = raw.trim();
+
+  // Strip surrounding label words (e.g. "ЄДРПОУ:", "EDRPOU:") before lookalike replacement.
+  const withoutLabels = s.replace(/[A-Za-zА-Яа-яІіЇїЄєҐґ]*[^0-9OoОоIlІ\s\-:.,;][A-Za-zА-Яа-яІіЇїЄєҐґ]*/g, "");
+  if (withoutLabels !== s) {
+    notes.push("Stripped label text");
+    s = withoutLabels;
+  }
+
+  const replaced = s.replace(/[OoОо]/g, "0").replace(/[IlІ]/g, "1");
+  if (replaced !== s) {
+    notes.push("Replaced lookalike letters (O->0, I/l->1)");
+    s = replaced;
+  }
+
+  const digitsOnly = s.replace(/\D+/g, "");
+  if (digitsOnly !== s) {
+    notes.push("Stripped spaces/punctuation");
+    s = digitsOnly;
+  }
+
+  if (s.length >= 2 && s.length <= 7) {
+    s = s.padStart(8, "0");
+    notes.push("Padded leading zeros to 8 digits");
+  } else if (s.length === 9) {
+    s = s.padStart(10, "0");
+    notes.push("Padded leading zero to 10 digits");
+  } else if (s.length === 11) {
+    s = s.padStart(12, "0");
+    notes.push("Padded leading zero to 12 digits");
+  }
+
+  return { code: s, notes };
+}
+
+/**
  * Compute the 8th check digit for an 8-digit head EDRPOU code.
  * @param {string} edrpou8
  * @returns {number}
@@ -29,16 +74,18 @@ function computeCheckDigit(edrpou8) {
 
 /**
  * Validate 8-digit EDRPOU, or 10/12-digit branch EDRPOU (1993-1996: 8-digit head + 2/4-digit filial).
+ * Automatically normalizes missing leading zeros, OCR lookalikes (O->0, I/l->1), and extra text.
  * @param {string} raw
- * @returns {{edrpou: string, type: string|null, headEdrpou: string|null, filialCode: string|null, isValid: boolean, expectedCheckDigit: number|null, actualCheckDigit: number|null, error: string|null}}
+ * @returns {{edrpou: string, type: string|null, headEdrpou: string|null, filialCode: string|null, isValid: boolean, expectedCheckDigit: number|null, actualCheckDigit: number|null, notes: string[], error: string|null}}
  */
 function validateEdrpou(raw) {
   if (typeof raw !== "string") {
-    return { edrpou: "", type: null, headEdrpou: null, filialCode: null, isValid: false, expectedCheckDigit: null, actualCheckDigit: null, error: "Code must be a string" };
+    return { edrpou: "", type: null, headEdrpou: null, filialCode: null, isValid: false, expectedCheckDigit: null, actualCheckDigit: null, notes: [], error: "Code must be a string" };
   }
-  const code = raw.trim();
+
+  const { code, notes } = normalizeEdrpou(raw);
   if (!/^(?:\d{8}|\d{10}|\d{12})$/.test(code)) {
-    return { edrpou: code, type: null, headEdrpou: null, filialCode: null, isValid: false, expectedCheckDigit: null, actualCheckDigit: null, error: "Expected 8, 10, or 12 ASCII digits" };
+    return { edrpou: code, type: null, headEdrpou: null, filialCode: null, isValid: false, expectedCheckDigit: null, actualCheckDigit: null, notes, error: "Expected 2-12 digits (8, 10, or 12 after zero-padding)" };
   }
 
   const headEdrpou = code.slice(0, 8);
@@ -55,6 +102,7 @@ function validateEdrpou(raw) {
     isValid,
     expectedCheckDigit: expected,
     actualCheckDigit: actual,
+    notes,
     error: isValid ? null : `Invalid head EDRPOU check digit: expected ${expected}, got ${actual}`
   };
 }
@@ -67,7 +115,7 @@ if (typeof require !== "undefined" && require.main === module) {
   const args = process.argv.slice(2);
   const asJson = args.includes("--json");
   const inputs = args.filter(a => a !== "--json");
-  const samples = inputs.length ? inputs : ["14360570", "00032112", "1436057001", "143605700001", "14360571"];
+  const samples = inputs.length ? inputs : ["14360570", "32112", "OOO32II2", "ЄДРПОУ: 0003-2112", "1436057001", "143605700001"];
   const results = samples.map(validateEdrpou);
 
   if (asJson) {
@@ -75,12 +123,13 @@ if (typeof require !== "undefined" && require.main === module) {
   } else {
     for (const r of results) {
       const tag = r.type ? `[${r.type}${r.filialCode ? `, filial=${r.filialCode}` : ""}]` : "";
-      console.log(`${r.edrpou.padEnd(14)} ${r.isValid ? "VALID" : "INVALID"} ${tag}` + (r.error ? ` -> ${r.error}` : ""));
+      const noteStr = r.notes.length ? ` (${r.notes.join("; ")})` : "";
+      console.log(`${r.edrpou.padEnd(14)} ${r.isValid ? "VALID" : "INVALID"} ${tag}${noteStr}` + (r.error ? ` -> ${r.error}` : ""));
     }
   }
   process.exit(results.every(r => r.isValid) ? 0 : 1);
 }
 
 if (typeof module !== "undefined" && module.exports) {
-  module.exports = { computeCheckDigit, isValidEdrpou, validateEdrpou };
+  module.exports = { computeCheckDigit, isValidEdrpou, normalizeEdrpou, validateEdrpou };
 }

@@ -32,8 +32,18 @@ assert.strictEqual(f12.headEdrpou, "14360570");
 assert.strictEqual(f12.filialCode, "0001");
 assert.strictEqual(isValidEdrpou("143605710001"), false);
 
-// Invalid length / non-digits
-assert.strictEqual(isValidEdrpou("1234567"), false);
-assert.strictEqual(isValidEdrpou("1436057A"), false);
+// Missing leading zeros (Excel-stripped 5-digit -> 00032112)
+const padded = validateEdrpou("32112");
+assert.strictEqual(padded.isValid, true);
+assert.strictEqual(padded.edrpou, "00032112");
+
+// OCR / typo lookalikes (O -> 0, I/l -> 1) and surrounding text
+assert.strictEqual(validateEdrpou("OOO32II2").edrpou, "00032112");
+assert.strictEqual(isValidEdrpou("OOO32II2"), true);
+assert.strictEqual(isValidEdrpou("ЄДРПОУ: 0003-2112"), true);
+
+// Invalid length / too short
+assert.strictEqual(isValidEdrpou("1"), false);
+assert.strictEqual(isValidEdrpou("14360571"), false);
 
 console.log("All EDRPOU unit tests passed!");
