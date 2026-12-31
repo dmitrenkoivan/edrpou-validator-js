@@ -45,9 +45,18 @@ node test_edrpou.js
 
 ---
 
-## License & Attribution / Ліцензія та авторство
+## License & Attribution / Ліцензія, зобов'язання та обмеження
 
-Released under the [Apache-2.0 License](./LICENSE) (see [NOTICE](./NOTICE) for required attribution to Ivan Dmytrenko and this repository).
+Released under the [Apache-2.0 License](./LICENSE) (see [NOTICE](./NOTICE)).
+
+**Зобов'язання та обмеження (Apache-2.0):**
+- **Обов'язкове зазначення авторства:** При будь-якому використанні, копіюванні або розповсюдженні коду (повністю чи частково) необхідно зберігати файл [`LICENSE`](./LICENSE), заголовки авторських прав та копію файлу [`NOTICE`](./NOTICE) із згадкою **Ivan Dmytrenko** та посиланням на цей репозиторій.
+- **Позначення змін:** Якщо ви змінюєте файли, необхідно чітко зазначити факт внесення змін.
+- **Без прав на торговельну марку та гарантій:** Ліцензія не надає прав на використання імені автора для реклами/схвалення похідних продуктів; код надається «як є» («AS IS») без жодних гарантій.
+
+**Obligations & Restrictions (Apache-2.0):**
+- Must retain [`LICENSE`](./LICENSE), copyright headers, and a readable copy of [`NOTICE`](./NOTICE) mentioning **Ivan Dmytrenko** and this repository URL in any distribution or derivative work.
+- Must state any changes made to modified files; no trademark/endorsement rights granted; provided "AS IS" without warranty.
 
 ## Related Projects
 
