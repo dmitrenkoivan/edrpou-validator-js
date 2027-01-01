@@ -58,6 +58,11 @@ node test_edrpou.js
 
 ---
 
+## Legislation & Official References / Законодавство та нормативна база
+
+- [Постанова КМУ від 22.01.1996 № 118 «Про створення Єдиного державного реєстру підприємств та організацій України»](https://zakon.rada.gov.ua/laws/show/118-96-%D0%BF) *(Cabinet of Ministers Resolution No. 118 establishing EDRPOU)*
+- [Закон України від 15.05.2003 № 755-IV «Про державну реєстрацію юридичних осіб, фізичних осіб - підприємців та громадських формувань»](https://zakon.rada.gov.ua/laws/show/755-15) *(Law of Ukraine No. 755-IV on State Registration)*
+
 ## License & Attribution / Ліцензія, зобов'язання та обмеження
 
 Released under the [Apache-2.0 License](./LICENSE) (see [NOTICE](./NOTICE)).
